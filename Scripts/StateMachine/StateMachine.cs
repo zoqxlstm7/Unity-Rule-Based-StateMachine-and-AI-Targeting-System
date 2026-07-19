@@ -108,9 +108,6 @@ namespace Portfolio
                 return false;
             if(!rule.CanTransition())
                 return false;
-            
-            Debug.Log($"current: {fromType.Name}, next: {rule.ToState.Name}");
-            ChangeState(rule.ToState);
 
             return true;
         }
@@ -124,8 +121,11 @@ namespace Portfolio
             
             foreach (var globalRule in globalRules)
             {
-                if(CanTransition(globalRule))
-                    return;
+                if (!CanTransition(globalRule))
+                    continue;
+                
+                RequestChangeState(globalRule.ToState);
+                return;
             }
             
             if(!dictRules.TryGetValue(CurrentState.GetType(), out var rules))
@@ -133,9 +133,20 @@ namespace Portfolio
 
             foreach (var rule in rules)
             {
-                if(CanTransition(rule))
-                    return;
+                if(!CanTransition(rule))
+                    continue;
+                
+                RequestChangeState(rule.ToState);
+                break;
             }
+        }
+
+        private void RequestChangeState(Type toState)
+        {
+            var fromType = CurrentState.GetType();
+            
+            Debug.Log($"current: {fromType.Name}, next: {toState.Name}");
+            ChangeState(toState);
         }
     }
 
